@@ -1,5 +1,5 @@
 import { reactive } from 'vue';
-import { api, getStoredToken, setStoredToken, getOrCreateDeviceId } from './api.js';
+import { api, isStaticMode, getStoredToken, setStoredToken, getOrCreateDeviceId } from './api.js';
 import { MESSAGES } from './i18n.js';
 import { playRadioAuto, stopRadioClip, pauseRadioClip, resumeRadioClip } from './sound.js';
 
@@ -351,6 +351,7 @@ function connectLiveEventStream() {
 }
 
 export function startLivePolling() {
+  if (isStaticMode()) return;
   connectLiveEventStream();
   scheduleNextLivePoll();
 }

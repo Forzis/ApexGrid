@@ -50,6 +50,14 @@ cd frontend && npm run dev -- --port 5173 --host 127.0.0.1
 
 > База данных `backend/db/app.sqlite` создаётся автоматически при первом запуске из `backend/db/init.sql`.
 
+## Публикация на GitHub Pages
+
+Репозиторий содержит готовый workflow `.github/workflows/deploy.yml`:
+
+1. Загрузите файлы проекта в ветку `main`.
+2. В настройках репозитория откройте **Settings → Pages → Build and deployment → Source** и выберите **GitHub Actions**.
+3. После автоматической сборки сайт откроется по адресу `https://<username>.github.io/<repo>/` в автономном браузерном режиме (`localStorage` + предзагруженные данные Ф1 + публичные API).
+
 ## Тесты и симуляции
 
 При запущенных серверах выполните:

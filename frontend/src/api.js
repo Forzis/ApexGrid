@@ -1,5 +1,13 @@
+import { staticApi } from './staticBackend.js';
+
 const TOKEN_STORAGE_KEY = 'apexgrid_token_v2';
 const DEVICE_STORAGE_KEY = 'apexgrid_device_id_v1';
+
+export function isStaticMode() {
+  if (import.meta.env.VITE_STATIC_MODE === 'true') return true;
+  if (typeof window !== 'undefined' && window.location.hostname.endsWith('.github.io')) return true;
+  return false;
+}
 
 export function getStoredToken() {
   try {
@@ -53,7 +61,7 @@ async function request(path, options = {}) {
   return data;
 }
 
-export const api = {
+const serverApi = {
   getHealth: () => request('/api/health'),
   authMe: () => request('/api/auth/me'),
   authGuest: (deviceId, username = '', extra = {}) =>
@@ -84,3 +92,9 @@ export const api = {
   getDotd: (sessionKey) => request(`/api/dotd?session_key=${encodeURIComponent(sessionKey || 0)}`),
   voteDotd: (payload) => request('/api/dotd', { method: 'POST', body: JSON.stringify(payload) }),
 };
+
+export const api = new Proxy(serverApi, {
+  get(target, prop) {
+    return isStaticMode() ? staticApi[prop] : target[prop];
+  },
+});

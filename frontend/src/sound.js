@@ -1,3 +1,5 @@
+import { isStaticMode } from './api.js';
+
 const GLOBAL_KEY = '__apexGridAudioSingleton';
 const SILENT_WAV = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
 
@@ -96,6 +98,12 @@ function failClipCompletely(st) {
 
 function handleMediaFailure(st, mySeq, onBlocked) {
   if (mySeq !== st.opSeq || st.desiredState !== 'playing') return;
+
+  // In static mode (GitHub Pages), no local PHP proxy exists
+  if (isStaticMode()) {
+    failClipCompletely(st);
+    return;
+  }
 
   // Primary uses same-origin disk-cached PHP proxy (HTTP 206 Range + permanent radio_cache);
   // fallback once to direct Formula 1 MP3 URL in browser (e.g. when VPN is browser-extension only).
@@ -286,7 +294,7 @@ export function playRadioAuto(radioItem, soundEnabled, onChange, onEnded = null,
   }
   st.audio.muted = false;
   st.audio.volume = 0.9;
-  st.audio.src = buildProxiedRadioUrl(radioItem.recording_url);
+  st.audio.src = isStaticMode() ? radioItem.recording_url : buildProxiedRadioUrl(radioItem.recording_url);
   st.audio.currentTime = 0;
   if (st.onChange) st.onChange(radioItem.id);
 
