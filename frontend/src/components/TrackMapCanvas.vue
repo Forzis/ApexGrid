@@ -547,34 +547,34 @@ watch(() => [store.liveBundle, store.selectedLiveDriver, store.profile.lang, sto
       <div v-if="!store.selectedLiveDriver" class="track-hint">
         {{ t('selectDriverHint') }}
       </div>
+    </div>
 
-      <div v-if="store.popupRadio" class="radio-popup">
-        <div class="radio-popup-head">
-          <div style="display: flex; align-items: center; gap: 8px;">
-            <span class="team-swatch" :style="{ backgroundColor: store.popupRadio.team_colour, height: '16px' }"></span>
-            <span>
-              {{ store.popupRadio.driver_acronym }} · {{ t('tabRadio') }}
-              <span v-if="store.radioQueueTotal > 1" class="mono" style="color: var(--ink-muted); font-weight: 400; margin-left: 4px;">
-                {{ store.radioQueuePos }}/{{ store.radioQueueTotal }}
-              </span>
+    <div v-if="store.popupRadio" class="radio-popup">
+      <div class="radio-popup-head">
+        <div style="display: flex; align-items: center; gap: 8px; min-width: 0;">
+          <span class="team-swatch" :style="{ backgroundColor: store.popupRadio.team_colour, height: '16px' }"></span>
+          <span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+            {{ store.popupRadio.driver_acronym }} · {{ t('tabRadio') }}
+            <span v-if="store.radioQueueTotal > 1" class="mono" style="color: var(--ink-muted); font-weight: 400; margin-left: 4px;">
+              {{ store.radioQueuePos }}/{{ store.radioQueueTotal }}
             </span>
-          </div>
-          <div style="display: flex; align-items: center; gap: 8px;">
-            <button
-              type="button"
-              class="btn btn-sm"
-              :class="{ 'btn-primary': store.playingRadioId === store.popupRadio.id }"
-              @click="togglePopupAudio"
-            >
-              {{ store.playingRadioId === store.popupRadio.id ? t('pauseRadio') : t('playRadio') }}
-            </button>
-            <button type="button" class="icon-btn" style="width: 28px; height: 28px;" @click="closeRadioPopup">×</button>
-          </div>
+          </span>
         </div>
-        <p class="radio-popup-text">
-          {{ store.profile.lang === 'en' ? store.popupRadio.transcript_en : store.popupRadio.transcript_ru }}
-        </p>
+        <div style="display: flex; align-items: center; gap: 8px; flex-shrink: 0;">
+          <button
+            type="button"
+            class="btn btn-sm"
+            :class="{ 'btn-primary': store.playingRadioId === store.popupRadio.id }"
+            @click="togglePopupAudio"
+          >
+            {{ store.playingRadioId === store.popupRadio.id ? t('pauseRadio') : t('playRadio') }}
+          </button>
+          <button type="button" class="icon-btn" style="width: 28px; height: 28px;" @click="closeRadioPopup">×</button>
+        </div>
       </div>
+      <p class="radio-popup-text">
+        {{ store.profile.lang === 'en' ? store.popupRadio.transcript_en : store.popupRadio.transcript_ru }}
+      </p>
     </div>
 
     <div v-if="!store.isLive" class="playback-bar">
@@ -593,7 +593,7 @@ watch(() => [store.liveBundle, store.selectedLiveDriver, store.profile.lang, sto
         @pointercancel="handleScrubEnd"
         @change="handleScrubCommit"
       >
-      <span class="mono nowrap" style="font-size: 12px; color: var(--ink-secondary); min-width: 80px; text-align: right;">
+      <span class="mono nowrap playback-counter">
         {{ store.liveLap }} / {{ totalLaps }} · S{{ telemetryFrame.sector }}
       </span>
     </div>

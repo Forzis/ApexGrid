@@ -127,25 +127,23 @@ function isFavTeam(con) {
 
 <template>
   <div class="page-stack">
-    <!-- Single compact Replay / Live status toolbar so 2.5D Track Map + controls fit cleanly above the fold -->
+    <!-- Single compact Replay / Live status toolbar -->
     <section v-if="!store.isLive" class="surface-card surface-card-tight">
-      <div class="live-toolbar">
+      <div class="live-toolbar" :class="{ 'replay-open': store.replayOpen }">
         <div class="live-toolbar-left">
           <h2 class="live-toolbar-title">{{ store.replayOpen ? t('replayTitle') : t('noLiveTitle') }}</h2>
           <span v-if="!store.replayOpen" class="live-toolbar-desc">{{ t('noLiveDesc') }}</span>
         </div>
-        <div class="live-toolbar-right">
-          <div v-if="store.replayOpen && sessionOptions.length" style="width: 300px; max-width: 100%;">
-            <CustomSelect
-              v-model="selectedSessionKey"
-              :options="sessionOptions"
-              :placeholder="t('selectCircuitLabel')"
-            />
-          </div>
-          <button type="button" class="btn btn-sm" :class="{ 'btn-primary': !store.replayOpen }" @click="toggleReplay">
-            {{ store.replayOpen ? t('hideReplayBtn') : t('openReplayBtn') }}
-          </button>
+        <div v-if="store.replayOpen && sessionOptions.length" class="replay-circuit-select">
+          <CustomSelect
+            v-model="selectedSessionKey"
+            :options="sessionOptions"
+            :placeholder="t('selectCircuitLabel')"
+          />
         </div>
+        <button type="button" class="btn btn-sm live-toolbar-toggle" :class="{ 'btn-primary': !store.replayOpen }" @click="toggleReplay">
+          {{ store.replayOpen ? t('hideReplayBtn') : t('openReplayBtn') }}
+        </button>
       </div>
     </section>
 
@@ -190,11 +188,11 @@ function isFavTeam(con) {
                 <tr>
                   <th style="width: 36px;">{{ t('colPos') }}</th>
                   <th>{{ t('colDriver') }}</th>
-                  <th>{{ t('colGap') }}</th>
-                  <th class="hide-sm">{{ t('colInt') }}</th>
-                  <th>{{ t('colTyre') }}</th>
-                  <th class="hide-xs">{{ t('colPits') }}</th>
-                  <th class="hide-sm">{{ t('colLap') }}</th>
+                  <th style="text-align: right;">{{ t('colGap') }}</th>
+                  <th class="hide-sm" style="text-align: right;">{{ t('colInt') }}</th>
+                  <th style="text-align: center; width: 52px;">{{ t('colTyre') }}</th>
+                  <th class="hide-xs" style="text-align: right;">{{ t('colPits') }}</th>
+                  <th class="hide-sm" style="text-align: right;">{{ t('colLap') }}</th>
                 </tr>
               </thead>
               <tbody>
@@ -214,43 +212,46 @@ function isFavTeam(con) {
                       </div>
                     </div>
                   </td>
-                  <td class="mono nowrap">{{ formatGap(row) }}</td>
-                  <td class="mono nowrap hide-sm" style="color: var(--ink-secondary);">{{ formatInterval(row) }}</td>
-                  <td>
+                  <td class="mono nowrap" style="text-align: right;">{{ formatGap(row) }}</td>
+                  <td class="mono nowrap hide-sm" style="color: var(--ink-secondary); text-align: right;">{{ formatInterval(row) }}</td>
+                  <td style="text-align: center;">
                     <span class="tyre-badge" :class="'tyre-' + row.compound" :title="row.compound">
                       {{ compoundLetter(row.compound) }}
                     </span>
                   </td>
-                  <td class="mono hide-xs">{{ row.pits }}</td>
-                  <td class="mono hide-sm nowrap">{{ formatLapDuration(row.lap_duration) }}</td>
+                  <td class="mono hide-xs" style="text-align: right;">{{ row.pits }}</td>
+                  <td class="mono hide-sm nowrap" style="text-align: right;">{{ formatLapDuration(row.lap_duration) }}</td>
                 </tr>
               </tbody>
             </table>
           </div>
 
           <div v-else-if="infoTab === 'radio'" class="feed-list">
-            <div v-for="r in radios" :key="r.id" class="feed-item">
-              <div class="feed-item-main">
+            <div v-for="r in radios" :key="r.id" class="feed-item radio-feed-item">
+              <div class="radio-feed-top">
                 <span class="feed-lap mono nowrap">{{ t('lapLabel') }} {{ r.lap }}<template v-if="r.sector"> · S{{ r.sector }}</template></span>
-                <span class="team-swatch" :style="{ backgroundColor: r.team_colour, height: '28px' }"></span>
-                <div>
-                  <div style="font-weight: 600; font-size: 13.5px;">
-                    {{ r.driver_name }}
-                    <span style="font-weight: 400; color: var(--ink-muted); font-size: 12px; margin-left: 6px;">{{ r.team_name }}</span>
-                  </div>
-                  <div style="font-size: 13px; color: var(--ink-secondary); margin-top: 2px;">
-                    {{ store.profile.lang === 'en' ? r.transcript_en : r.transcript_ru }}
+                <div class="radio-feed-identity">
+                  <span class="team-swatch" :style="{ backgroundColor: r.team_colour, height: '24px' }"></span>
+                  <div style="min-width: 0;">
+                    <div class="radio-feed-driver">{{ r.driver_name }}</div>
+                    <div class="radio-feed-meta">
+                      <span>{{ r.team_name }}</span>
+                      <span class="radio-feed-lap-mobile mono">· {{ t('lapLabel') }} {{ r.lap }}<template v-if="r.sector"> S{{ r.sector }}</template></span>
+                    </div>
                   </div>
                 </div>
+                <button
+                  type="button"
+                  class="btn btn-sm radio-feed-btn"
+                  :class="{ 'btn-primary': store.playingRadioId === r.id }"
+                  @click="handleRadioPlay(r)"
+                >
+                  {{ store.playingRadioId === r.id ? t('pauseRadio') : t('playRadio') }}
+                </button>
               </div>
-              <button
-                type="button"
-                class="btn btn-sm"
-                :class="{ 'btn-primary': store.playingRadioId === r.id }"
-                @click="handleRadioPlay(r)"
-              >
-                {{ store.playingRadioId === r.id ? t('pauseRadio') : t('playRadio') }}
-              </button>
+              <div class="radio-feed-text">
+                {{ store.profile.lang === 'en' ? r.transcript_en : r.transcript_ru }}
+              </div>
             </div>
           </div>
 
@@ -258,9 +259,9 @@ function isFavTeam(con) {
             <div v-if="filteredEvents.length === 0" style="padding: 18px; color: var(--ink-muted); font-size: 13.5px;">
               {{ t('noEventsYet') }}
             </div>
-            <div v-for="ev in filteredEvents" :key="ev.id" class="feed-item">
+            <div v-for="ev in filteredEvents" :key="ev.id" class="feed-item event-feed-item">
               <div class="feed-item-main">
-                <span class="feed-lap">{{ t('lapLabel') }} {{ ev.lap }}</span>
+                <span class="feed-lap mono nowrap">{{ t('lapLabel') }} {{ ev.lap }}</span>
                 <span
                   class="team-swatch"
                   :style="{
@@ -268,7 +269,7 @@ function isFavTeam(con) {
                     height: '20px',
                   }"
                 ></span>
-                <div style="font-size: 13.5px;">
+                <div style="font-size: 13.5px; min-width: 0; flex: 1;">
                   {{ formatEventText(ev) }}
                 </div>
               </div>
