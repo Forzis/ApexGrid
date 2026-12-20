@@ -1,6 +1,8 @@
 # Apex Grid — Formula 1 Fan App
 
-Веб-приложение для болельщиков Формулы-1 с календaрём сезонов, таблицами чемпионата, 2D-картой трассы (прямой эфир и повтор), прогнозами на заезды, голосованием «Гонщик дня» и ежедневной викториной.
+Веб-приложение для болельщиков Формулы-1 с календарём сезонов, таблицами чемпионата, 2D-картой трассы (прямой эфир и повтор), прогнозами на заезды, голосованием «Гонщик дня» и ежедневной викториной.
+
+**Демо (GitHub Pages):** https://forzis.github.io/ApexGrid/
 
 ## Возможности
 
@@ -17,7 +19,7 @@
 - **Backend**: PHP 8.4 (встроенный сервер + SQLite `PDO`), Node.js (SignalR Core SSE Live Bridge)
 - **Данные**: Jolpica-F1 API, OpenF1 API, Formula 1 Live Timing, `f1-circuits` GeoJSON
 
-## Быстрый запуск (Windows)
+## Локальный запуск (Windows)
 
 1. Установите окружение (Node.js LTS, PHP 8.4 + расширения и npm-зависимости):
    ```powershell
@@ -31,7 +33,6 @@
 
 ## Ручной запуск (Windows / macOS / Linux)
 
-Установите зависимости фронтенда:
 ```bash
 cd frontend && npm install
 ```
@@ -49,18 +50,3 @@ cd frontend && npm run dev -- --port 5173 --host 127.0.0.1
 ```
 
 > База данных `backend/db/app.sqlite` создаётся автоматически при первом запуске из `backend/db/init.sql`.
-
-## Публикация на GitHub Pages
-
-Репозиторий содержит готовый workflow `.github/workflows/deploy.yml`:
-
-1. Загрузите файлы проекта в ветку `main`.
-2. В настройках репозитория откройте **Settings → Pages → Build and deployment → Source** и выберите **GitHub Actions**.
-3. После автоматической сборки сайт откроется по адресу `https://<username>.github.io/<repo>/` в автономном браузерном режиме (`localStorage` + предзагруженные данные Ф1 + публичные API).
-
-## Тесты и симуляции
-
-При запущенных серверах выполните:
-```bash
-node tests/run_simulations.mjs
-```
